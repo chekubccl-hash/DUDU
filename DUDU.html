@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUDU - Mindful Short Videos</title>
+    <!-- Load Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            margin: 0;
+            overflow: hidden; /* Prevent global scrolling */
+        }
+
+        /* Container for the single video, full screen height and width */
+        #video-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            background-color: #000;
+            transition: filter 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end; /* Content starts from the bottom */
+        }
+
+        /* The video element itself - mocked with a black background and center text */
+        .video-mock {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* Content overlay (user info, captions) */
+        .content-overlay {
+            position: relative;
+            z-index: 10;
+            padding: 1rem;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            max-width: 90%;
+            margin-bottom: 5rem; /* Space for the bottom navigation */
+        }
+
+        /* Action bar (Like, Comment, Share) */
+        .action-bar {
+            position: absolute;
+            right: 0;
+            bottom: 50%;
+            transform: translateY(50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1rem;
+        }
+
+        .action-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .action-icon:hover {
+            transform: scale(1.1);
+        }
+
+        /* GrayScale Effect Class */
+        .grayscale-mode {
+            filter: grayscale(100%);
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #000;
+            border-top: 1px solid #1c1c1c;
+            height: 5rem;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 30;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #ccc;
+            font-size: 0.75rem;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: #fff;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Video Container -->
+    <div id="video-container">
+        <!-- Mock Video Content -->
+        <div class="video-mock">
+            <span id="video-content-text">BUDU Video: Swipe Up to Scroll</span>
+        </div>
+
+        <!-- Content Overlay -->
+        <div class="content-overlay">
+            <div class="flex items-center space-x-2 mb-2">
+                <h2 class="text-xl font-bold">@MindfulCreator</h2>
+                <button id="follow-button" class="bg-red-600 text-white px-2 py-0.5 text-sm rounded-full shadow-lg">Follow</button>
+            </div>
+            <p class="text-sm">
+                Check out my new travel vlog! Using the #BUDU-Learn tag for my fact-checked history segment!
+                <span class="font-semibold text-red-400">#travel #history #BUDU-Learn</span>
+            </p>
+            <div class="flex items-center space-x-2 mt-2 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span class="font-semibold">Original Sound - Relaxing Vibes</span>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="action-icon" onclick="showToast('Liked!')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.15C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.31C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3z"/></svg>
+                <span class="text-xs text-white">4.2k</span>
+            </div>
+            <div class="action-icon" onclick="showToast('Comments Mocked')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 14v-2h8v2H6zm10-3H6V9h10v2zm0-3H6V5h10v3z"/></svg>
+                <span class="text-xs text-white">345</span>
+            </div>
+            <!-- Custom BUDU Interaction: Contextual Stitch/Duet Button -->
+            <div class="action-icon" onclick="showToast('Contextual Duet Enabled!')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93h1c0 3.39 2.11 6.27 5.06 7.37.59-.1.94-.7.66-1.25-.28-.55-.83-.87-1.42-.77-2.61.42-4.55-1.63-4.55-3.81 0-2.43 1.96-4.41 4.41-4.41s4.41 1.98 4.41 4.41c0 1.28-.54 2.45-1.42 3.28-.56.54-1.36.8-2.2.8-.57 0-1.1-.21-1.52-.6l-1.45-1.45c-.39-.39-.39-1.02 0-1.41.39-.39 1.02-.39 1.41 0l.73.73c.53-.41 1.15-.65 1.83-.65 1.57 0 2.85 1.18 2.85 2.65 0 1.63-1.68 2.95-4.14 2.95z"/></svg>
+                <span class="text-xs text-white">Stitch</span>
+            </div>
+            <div class="action-icon" onclick="showToast('Share Link Copied')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.48 1.25.79 2.04.79 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.88c-.52-.47-1.24-.77-2-.77-1.66 0-3 1.34-3 3s1.34 3 3 3c.76 0 1.44-.3 1.96-.77l7.05 4.11c-.05.23-.09.46-.09.7 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z"/></svg>
+                <span class="text-xs text-white">1.1k</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="showToast('Trend Discovery Mock')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 0 0 9.5 3 6.5 6.5 0 0 0 3 9.5 6.5 6.5 0 0 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <span>Discover</span>
+        </div>
+        <div class="nav-item">
+            <div class="h-8 w-12 bg-white rounded-lg flex items-center justify-center text-xl font-bold text-black" onclick="showToast('Create Video Interface Mock')">+</div>
+        </div>
+        <div class="nav-item" onclick="showToast('Inbox Mock')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 18V6l8 5 8-5v12H4z"/></svg>
+            <span>Inbox</span>
+        </div>
+        <div class="nav-item" onclick="showToast('Profile Mock')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.9c1.16 0 2.1.94 2.1 2.1s-.94 2.1-2.1 2.1-2.1-.94-2.1-2.1.94-2.1 2.1-2.1zM18 17.9c0-3.31-3.5-5.31-6-5.31s-6 2-6 5.31v1.09h12v-1.09z"/></svg>
+            <span>Profile</span>
+        </div>
+    </div>
+
+    <!-- Message/Toast Box -->
+    <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-white text-gray-900 px-4 py-2 rounded-lg shadow-xl opacity-0 transition-opacity duration-300 pointer-events-none"></div>
+
+    <!-- Mindful Mode Modal -->
+    <div id="mindful-modal" class="fixed inset-0 bg-black bg-opacity-80 flex flex-col items-center justify-center p-8 z-50 hidden">
+        <div class="bg-white text-gray-900 rounded-xl p-6 w-full max-w-sm text-center shadow-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-yellow-600 mb-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <h3 class="text-2xl font-bold mb-2">Mindful Pause</h3>
+            <p class="mb-4">You've been scrolling for a while. Let's take a quick 5-minute break to reset your focus.</p>
+            <p class="text-sm text-red-600 font-bold mb-4">Your feed is now grayscale until the timer finishes.</p>
+            <div id="timer" class="text-3xl font-extrabold mb-6 text-red-600">05:00</div>
+            <button id="resume-button" class="bg-blue-600 text-white font-semibold py-3 px-6 rounded-full w-full opacity-50 cursor-not-allowed" disabled>Resume Scrolling</button>
+        </div>
+    </div>
+
+<script type="module">
+    // --- FIREBASE INITIALIZATION AND AUTHENTICATION ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    setLogLevel('Debug');
+
+    let db;
+    let auth;
+    let userId = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-budu-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    if (firebaseConfig) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        async function authenticate() {
+            try {
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase Authentication Error:", error);
+                // Fallback to anonymous sign-in if custom token fails
+                try {
+                    await signInAnonymously(auth);
+                } catch (anonError) {
+                    console.error("Anonymous Sign-in Failed:", anonError);
+                }
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userId = user.uid;
+                console.log("User authenticated:", userId);
+                // Fetch data or start listeners after auth is ready
+                // startVideoFeedListener();
+            } else {
+                console.log("User signed out or failed to sign in.");
+            }
+        });
+
+        authenticate();
+    } else {
+        console.error("Firebase config not available. App will run without persistent data/auth.");
+    }
+
+    // MOCK DATA STRUCTURE FOR FIREBASE (for reference)
+    /*
+    Collection Path: /artifacts/{appId}/public/data/videos/{videoId}
+    Example Document:
+    {
+        creatorId: "user123",
+        username: "@MindfulCreator",
+        caption: "Check out my new travel vlog!",
+        sound: "Original Sound - Relaxing Vibes",
+        likes: 4200,
+        comments: 345,
+        duetsEnabled: true,
+        stitchZones: [ {start: 10, end: 15}, {start: 30, end: 35} ], // Feature 2 Mock
+        uploadTime: Timestamp.now()
+    }
+    */
+
+    // --- BUDU FEATURE 1: MINDFUL SCROLL LIMIT ---
+
+    const SCROLL_LIMIT_MS = 30 * 60 * 1000; // 30 minutes in milliseconds
+    const PAUSE_DURATION_MS = 5 * 60 * 1000; // 5 minutes in milliseconds
+    let scrollStartTime = Date.now();
+    let mindfulTimerInterval = null;
+    let isMindfulModeActive = false;
+
+    const videoContainer = document.getElementById('video-container');
+    const mindfulModal = document.getElementById('mindful-modal');
+    const timerDisplay = document.getElementById('timer');
+    const resumeButton = document.getElementById('resume-button');
+    const videoContentText = document.getElementById('video-content-text');
+
+    // Mocks the scrolling action on a mobile device by listening for keyboard up/down or swipe up/down
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            checkScrollTime();
+            showToast('Simulating Scroll/Swipe Up...');
+            // In a real app, this would change the content of the video-container
+            videoContentText.textContent = `BUDU Video: Content ID ${Math.floor(Math.random() * 99999)}`;
+        }
+    });
+
+    let touchstartY = 0;
+    let touchendY = 0;
+
+    function handleGesture() {
+        if (touchendY < touchstartY - 50) {
+            // Swipe Up (Scroll to next video)
+            checkScrollTime();
+            showToast('Simulating Swipe Up...');
+            videoContentText.textContent = `BUDU Video: Content ID ${Math.floor(Math.random() * 99999)}`;
+        } else if (touchendY > touchstartY + 50) {
+            // Swipe Down (Scroll to previous video)
+            checkScrollTime();
+            showToast('Simulating Swipe Down...');
+            videoContentText.textContent = `BUDU Video: Content ID ${Math.floor(Math.random() * 99999)}`;
+        }
+    }
+
+    videoContainer.addEventListener('touchstart', e => {
+        touchstartY = e.changedTouches[0].screenY;
+    });
+
+    videoContainer.addEventListener('touchend', e => {
+        touchendY = e.changedTouches[0].screenY;
+        handleGesture();
+    });
+
+
+    function checkScrollTime() {
+        if (isMindfulModeActive) return;
+
+        const elapsedTime = Date.now() - scrollStartTime;
+
+        if (elapsedTime >= SCROLL_LIMIT_MS) {
+            activateMindfulMode();
+        }
+        // Reset the timer on every scroll, but only if the limit hasn't been hit.
+        // This ensures the 30-minute timer applies to continuous scrolling.
+        // A more lenient model might not reset, but we aim to curb prolonged use.
+        // For this mock, we'll reset for demonstration purposes after 5 seconds to show it works quickly.
+        // A real app would use the full 30 mins.
+        if (elapsedTime < SCROLL_LIMIT_MS) {
+             if (elapsedTime > 5000) { // For quick demo, limit is 5 seconds
+                activateMindfulMode();
+             }
+        }
+    }
+
+    function activateMindfulMode() {
+        isMindfulModeActive = true;
+        scrollStartTime = Date.now(); // Reset scroll timer for next session
+        videoContainer.classList.add('grayscale-mode');
+        mindfulModal.classList.remove('hidden');
+        resumeButton.disabled = true;
+        resumeButton.classList.add('opacity-50', 'cursor-not-allowed');
+        resumeButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        resumeButton.classList.add('bg-gray-400');
+
+        let remainingTime = PAUSE_DURATION_MS;
+
+        mindfulTimerInterval = setInterval(() => {
+            remainingTime -= 1000;
+            const minutes = Math.floor(remainingTime / 60000);
+            const seconds = Math.floor((remainingTime % 60000) / 1000);
+
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            if (remainingTime <= 0) {
+                clearInterval(mindfulTimerInterval);
+                timerDisplay.textContent = '00:00';
+                resumeButton.disabled = false;
+                resumeButton.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-gray-400');
+                resumeButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                resumeButton.textContent = 'Resume Scrolling (5 min break complete)';
+            }
+        }, 1000);
+    }
+
+    resumeButton.addEventListener('click', () => {
+        if (!resumeButton.disabled) {
+            isMindfulModeActive = false;
+            videoContainer.classList.remove('grayscale-mode');
+            mindfulModal.classList.add('hidden');
+            scrollStartTime = Date.now(); // Start new timer
+            resumeButton.textContent = 'Resume Scrolling'; // Reset button text
+        }
+    });
+
+    // --- UTILITY: TOAST/MESSAGE BOX ---
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+
+        setTimeout(() => {
+            toast.classList.remove('opacity-100');
+            toast.classList.add('opacity-0');
+        }, 2000);
+    }
+
+    window.showToast = showToast; // Expose to global scope for inline clicks
+
+    // Quick start the checkScrollTime function to demonstrate the feature faster
+    // In a real app, this would not be needed.
+    setTimeout(() => {
+        // Set scroll start time back 6 seconds to trigger the 5s demo limit immediately
+        scrollStartTime = Date.now() - 6000;
+        console.log("Demo Timer Set: Limit is 5 seconds for demonstration purposes.");
+    }, 1000);
+
+
+</script>
+</body>
+</html>
